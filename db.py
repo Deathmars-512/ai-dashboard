@@ -30,10 +30,14 @@ STARTER_FEEDS = [
     ("Import AI",           "https://jack-clark.net/feed/",                                  "https://jack-clark.net",          "大神"),
     ("Eugene Yan",          "https://eugeneyan.com/rss.xml",                                "https://eugeneyan.com",           "大神"),
     # 台灣 AI 大神
-    ("AppWorks Blog",       "https://medium.com/feed/appworks-school",                      "https://blog.appworks.tw",        "台灣大神"),
-    ("資訊人權貴",          "https://blog.gslin.org/feed/",                                  "https://blog.gslin.org",          "台灣大神"),
-    ("電腦玩物",            "https://www.playpcesor.com/feeds/posts/default",               "https://www.playpcesor.com",      "台灣大神"),
-    ("Star Rocket Blog",    "https://blog.starrocket.io/feed/",                             "https://blog.starrocket.io",      "台灣大神"),
+    ("AppWorks Blog",       "https://medium.com/feed/appworks-school",                      "https://blog.appworks.tw",        "中文"),
+    ("資訊人權貴",          "https://blog.gslin.org/feed/",                                  "https://blog.gslin.org",          "中文"),
+    ("電腦玩物",            "https://www.playpcesor.com/feeds/posts/default",               "https://www.playpcesor.com",      "中文"),
+    ("Star Rocket Blog",    "https://blog.starrocket.io/feed/",                             "https://blog.starrocket.io",      "中文"),
+    ("KOC",                 "https://www.koc.com.tw/feed",                                  "https://www.koc.com.tw",          "中文"),
+    ("TechOrange",          "https://techorange.com/feed",                                  "https://techorange.com",          "中文"),
+    ("閱讀前哨站",          "https://readingoutpost.com/feed",                               "https://readingoutpost.com",      "中文"),
+    ("Huli's Blog",         "https://blog.huli.tw/atom.xml",                                "https://blog.huli.tw",            "中文"),
 ]
 
 
@@ -83,15 +87,26 @@ def init_db():
     except Exception:
         pass
 
+    try:
+        c.execute("ALTER TABLE feeds ADD COLUMN feed_type TEXT DEFAULT 'rss'")
+        conn.commit()
+    except Exception:
+        pass
+
     # 停用已被新 URL 取代的舊版重複 feeds
     c.execute("""
         UPDATE feeds SET active=0
         WHERE feed_url IN (
             'https://feeds.arstechnica.com/arstechnica/index',
             'https://venturebeat.com/category/ai/feed/',
-            'https://blog.appworks.tw/feed/'
+            'https://blog.appworks.tw/feed/',
+            'https://www.thisweb.dev/sitemap.xml'
         )
     """)
+    conn.commit()
+
+    # 台灣大神分類已於 2026-06-28 合併入中文
+    c.execute("UPDATE feeds SET category='中文' WHERE category='台灣大神'")
     conn.commit()
 
     # 寫入起手來源（已存在的跳過）

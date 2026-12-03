@@ -66,10 +66,10 @@ def main():
     from generate import generate
     from discover import run as discover_run
 
-    PRIORITY_CATS = ["大神", "台灣大神", "中文"]
+    PRIORITY_CATS = ["大神", "中文"]
 
     step("1. 收集 RSS", collect_run)
-    # 大神 / 台灣大神 / 中文 優先抓取與摘要，確保早上打開就能看到
+    # 大神 / 中文 優先抓取與摘要，確保早上打開就能看到
     step("2a. 抓取全文（優先）", fetch_run, batch_size=200, priority_categories=PRIORITY_CATS)
     step("2b. 抓取全文（一般）", fetch_run, batch_size=100)
     step("3a. 摘要（優先）", summarize_run, batch_size=60, priority_categories=PRIORITY_CATS)
