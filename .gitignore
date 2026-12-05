@@ -12,3 +12,4 @@ __pycache__/
 *.key
 *.pem
 credentials.json
+video/output/

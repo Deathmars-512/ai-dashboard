@@ -131,11 +131,14 @@ def run(batch_size: int = BATCH_SIZE, priority_categories: list | None = None):
             SELECT a.id, a.title, a.full_text FROM articles a
             JOIN feeds f ON a.source = f.name AND f.active = 1
             WHERE a.status = 'fetched' AND f.category IN ({placeholders})
+            ORDER BY COALESCE(a.published_at, a.collected_at) DESC
             LIMIT ?
         """, (*priority_categories, batch_size)).fetchall()
     else:
+        # 新文章優先：積壓時才不會一直卡在處理舊文章
         rows = conn.execute(
-            "SELECT id, title, full_text FROM articles WHERE status = 'fetched' LIMIT ?",
+            """SELECT id, title, full_text FROM articles WHERE status = 'fetched'
+               ORDER BY COALESCE(published_at, collected_at) DESC LIMIT ?""",
             (batch_size,),
         ).fetchall()
 
